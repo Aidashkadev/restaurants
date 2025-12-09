@@ -11,7 +11,7 @@
     <h1 class="text-4xl font-bold text-center mb-8 text-purple-600">
         {% if form.instance.pk %}Редактировать{% else %}Добавить новое{% endif %} блюдо
     </h1>
-    <form method="post" class="space-y-6">
+    <form method="post" class="multipart/form-data">
         {% csrf_token %}
         {{ form.as_p|safe }}
         <div class="flex justify-center gap-6">

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ dish.dish_name }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; }
+        h1 { text-align: center; }
+        img { max-width: 100%; margin-bottom: 20px; }
+        p { font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1>{{ dish.dish_name }}</h1>
+    <p><strong>Ресторан:</strong> {{ dish.restaurant.name }}</p>
+    <p><strong>Описание:</strong> {{ dish.description }}</p>
+    <p><strong>Отзыв:</strong> {% if dish.review_set.first %}{{ dish.review_set.first.text }}{% endif %}</p>
+    {% if dish.photo %}
+        if dish.image:
+    c.drawImage(dish.image.path, 50, y - 200, width=200, height=200)
+
+    {% endif %}
+    <p><strong>Цена:</strong> {{ dish.price }} ₽</p>
+</body>
+</html>

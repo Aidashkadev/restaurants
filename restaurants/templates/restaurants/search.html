@@ -55,13 +55,14 @@ async function search() {
         : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
             ${dishes.map(d => `
                 <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl hover:scale-105 transition transform">
+                                <img src="${d.photo || '/static/default_dish.png'}" alt="${d.name}" class="mb-4 w-full h-48 object-cover rounded-2xl">
                     <h3 class="text-3xl font-bold mb-3">${d.name}</h3>
                     <p class="text-xl opacity-90 mb-2">Ресторан: <span class="font-bold">${d.restaurant}</span></p>
                     <p class="text-4xl font-black text-yellow-400 mb-6">${d.price} ₽</p>
                     <div class="flex flex-wrap gap-3">
                         <a href="/dishes/${d.id}/" class="px-5 py-3 bg-green-500 rounded-full font-bold hover:bg-green-400">Подробнее</a>
-                        <a href="/dishes/${d.id}/edit/" class="px-5 py-3 bg-blue-500 rounded-full font-bold hover:bg-blue-400">Редактировать</a>
-                        <a href="/dishes/${d.id}/delete/" class="px-5 py-3 bg-red-500 rounded-full font-bold hover:bg-red-400">Удалить</a>
+                        <a href="/dishes/${d.id}/pdf/" class="px-5 py-3 bg-purple-500 rounded-full font-bold hover:bg-purple-400">PDF</a>
+
                     </div>
                 </div>
             `).join('')}
