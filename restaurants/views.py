@@ -144,10 +144,22 @@ def export_dish_pdf(request, pk):
         story.append(Paragraph(f"<b>Ингредиенты:</b> {ingredients}", styles["BodyText"]))
         story.append(Spacer(1, 8))
     # Фото блюда (если есть)
+   # Фото блюда (если есть)
+    img_path = None  # ← обязательно, чтобы переменная существовала
+
     if dish.photo:
-        img_path = dish.photo.path  # путь к файлу на диске
-    story.append(Image(img_path, width=120, height=120))  # подогнать размеры
-    story.append(Spacer(1, 6))
+        try:
+            img_path = dish.photo.path
+        except ValueError:
+            img_path = None
+
+    if img_path and os.path.exists(img_path):
+        story.append(Image(img_path, width=120, height=120))
+        story.append(Spacer(1, 6))
+    else:
+        story.append(Paragraph("Фото отсутствует", styles["BodyText"]))
+        story.append(Spacer(1, 6))
+
 
     # Отзывы
     story.append(Paragraph("<b>Отзывы:</b>", styles["Heading2"]))
