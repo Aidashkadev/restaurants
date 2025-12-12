@@ -1,28 +1,78 @@
+{% load static %}
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Удалить блюдо</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        bg: '#0a2e24',
+                        card: 'rgba(30, 58, 48, 0.8)',
+                        lime: '#b0ff4f',
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        body { font-family: Arial; margin: 50px; background: #f9f9f9; }
-        .warning { color: red; font-size: 22px; font-weight: bold; }
-        button { padding: 12px 24px; font-size: 18px; }
+        body { background: #0a2e24; min-height: 100vh; }
+        .leaf { position: absolute; opacity: 0.2; font-size: 5rem; pointer-events: none; animation: float 30s infinite linear; z-index: 0; }
+        @keyframes float { 0% { transform: translateY(100vh) rotate(0deg); } 100% { transform: translateY(-100px) rotate(360deg); } }
     </style>
 </head>
-<body>
-    <h1>Удалить блюдо?</h1>
-    <p class="warning">Ты действительно хочешь удалить <strong>"{{ object.name }}"</strong>?</p>
-    <p>Это действие нельзя отменить!</p>
+<body class="relative text-white flex items-center justify-center min-h-screen p-6">
 
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" style="background:red;color:white;">
-            Да, удалить навсегда
-        </button>
-    </form>
+    <div class="leaf fixed text-green-400/30 top-20 left-10">Leaf</div>
+    <div class="leaf fixed text-green-500/20 bottom-32 right-20" style="animation-delay: -12s;">Leaf</div>
 
-    <br><br>
-    <a href="{% url 'restaurants:dish-list' %}">Отмена — вернуться к списку</a>
-    <br><br>
-    <a href="/">На главную</a>
+    <div class="relative z-10 max-w-lg w-full">
+        <div class="bg-card/90 backdrop-blur-2xl border border-white/10 rounded-3xl shadow-2xl p-10 text-center">
+
+            <h1 class="text-5xl font-black mb-8 bg-gradient-to-r from-lime to-green-300 bg-clip-text text-transparent">
+                Удалить блюдо?
+            </h1>
+
+            <p class="text-2xl mb-4">
+                Ты действительно хочешь удалить
+            </p>
+            <p class="text-3xl font-bold text-lime mb-6">
+                "{{ object.name }}"
+            </p>
+            <p class="text-xl text-red-300 mb-10">
+                Это действие нельзя отменить!
+            </p>
+
+            <form method="post" class="inline">
+                {% csrf_token %}
+                <button type="submit"
+                        class="px-12 py-5 rounded-full bg-red-600 text-white font-bold text-xl
+                               hover:bg-red-700 hover:scale-105 shadow-xl transition-all duration-300">
+                    Да, удалить навсегда
+                </button>
+            </form>
+
+            <div class="mt-8 space-y-4">
+                <a href="{% url 'restaurants:dish-list' %}"
+                   class="block px-10 py-4 rounded-full bg-white/10 backdrop-blur-md border border-white/20
+                          hover:bg-white/20 hover:scale-105 transition-all text-lg">
+                    Отмена — вернуться к списку
+                </a>
+
+                <a href="/"
+                   class="block px-10 py-4 rounded-full bg-white/10 backdrop-blur-md border border-white/20
+                          hover:bg-white/20 hover:scale-105 transition-all text-lg">
+                    На главную
+                </a>
+            </div>
+
+        </div>
+    </div>
 </body>
 </html>

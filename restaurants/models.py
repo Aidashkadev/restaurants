@@ -29,7 +29,6 @@ class Dish(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     restaurant = models.ForeignKey(Restaurant, on_delete=models.CASCADE, related_name='dishes')
-    category = models.ForeignKey(Category, on_delete=models.SET_NULL, null=True, blank=True)
     ingredients = models.ManyToManyField(Ingredient, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     photo = models.ImageField(upload_to='dishes_photos/', blank=True, null=True)

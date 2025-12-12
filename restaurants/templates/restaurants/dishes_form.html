@@ -6,23 +6,49 @@
     <title>{% if form.instance.pk %}Редактировать{% else %}Добавить{% endif %} блюдо</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gradient-to-br from-indigo-500 to-purple-600 min-h-screen flex items-center justify-center p-6">
-<div class="bg-white/95 backdrop-blur rounded-3xl shadow-2xl p-10 max-w-2xl w-full">
-    <h1 class="text-4xl font-bold text-center mb-8 text-purple-600">
+
+<body class="bg-gradient-to-br from-gray-100 to-gray-200 min-h-screen flex items-center justify-center p-6">
+
+<div class="bg-white/80 backdrop-blur-xl border border-white/60 shadow-2xl 
+            rounded-3xl p-10 max-w-2xl w-full">
+
+    <h1 class="text-4xl font-extrabold text-center mb-8 text-green-600 drop-shadow-sm">
         {% if form.instance.pk %}Редактировать{% else %}Добавить новое{% endif %} блюдо
     </h1>
-    <form method="post" enctype="multipart/form-data">
+
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
         {% csrf_token %}
-        {{ form.as_p|safe }}
-        <div class="flex justify-center gap-6">
-            <button type="submit" class="px-10 py-4 bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-bold rounded-full text-xl shadow-lg hover:shadow-2xl transition">
+
+        <div class="space-y-4">
+            {% for field in form %}
+                <div class="flex flex-col gap-1">
+                    <label class="font-semibold text-gray-700">{{ field.label }}</label>
+                    {{ field }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="flex justify-center gap-6 pt-4">
+
+            <!-- зелёная кнопка -->
+            <button type="submit"
+                    class="px-10 py-4 rounded-2xl bg-green-500/80 backdrop-blur-sm
+                           text-white font-bold text-xl shadow-lg
+                           hover:bg-green-600/90 hover:shadow-xl transition">
                 Сохранить
             </button>
-            <a href="/" class="px-10 py-4 bg-gray-500 text-white font-bold rounded-full text-xl hover:bg-gray-600 transition">
+
+            <!-- серая стеклянная кнопка -->
+            <a href="/"
+               class="px-10 py-4 rounded-2xl bg-gray-600/60 backdrop-blur-sm
+                      text-white font-bold text-xl shadow hover:bg-gray-700/80 transition">
                 Отмена
             </a>
         </div>
+
     </form>
 </div>
+
 </body>
 </html>

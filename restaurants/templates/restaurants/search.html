@@ -1,46 +1,83 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru" class="bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 min-h-screen">
+<html lang="ru">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>FoodMap</title>
+
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
-        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg1: "#0f2a12",
+                        bg2: "#234b2a",
+                        accent1: "#8ee07a",
+                        accent2: "#ffd66b",
+                    },
+                    boxShadow: {
+                        card: "0 8px 30px rgba(3,14,7,0.45)",
+                    },
+                }
+            }
+        }
     </script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
-<body class="text-white">
 
-<div class="container mx-auto px-4 py-12 max-w-6xl">
+<body class="font-inter text-white bg-gradient-to-br from-bg1 via-bg2 to-bg1 min-h-screen">
 
-    <h1 class="text-6xl font-black text-center mb-4 drop-shadow-lg">FoodMap</h1>
-    <p class="text-2xl text-center mb-12 opacity-90">Найди своё идеальное блюдо за секунду</p>
+<div class="container mx-auto px-6 py-14 max-w-6xl">
 
-    <!-- Поиск -->
-    <div class="flex justify-center gap-4 mb-10 flex-wrap">
-        <input type="text" id="query" placeholder="пицца • лагман • бургер • шашлык..."
-               class="px-8 py-5 rounded-full text-black text-xl w-full max-w-2xl shadow-2xl focus:outline-none focus:ring-4 focus:ring-white/50">
-        <button onclick="search()" class="px-10 py-5 bg-white text-purple-600 font-bold rounded-full text-xl shadow-2xl hover:bg-gray-100 transition">
+    <!-- TITLE -->
+    <div class="text-center mb-12">
+        <h1 class="text-6xl font-extrabold tracking-tight drop-shadow-2xl">
+            <span class="text-accent1">Food</span>Map
+        </h1>
+        <p class="text-2xl opacity-90 mt-3">Найди своё идеальное блюдо за секунду</p>
+    </div>
+
+    <!-- SEARCH BAR -->
+    <div class="flex justify-center gap-4 mb-12 flex-wrap">
+        <div class="bg-white/10 border border-white/10 backdrop-blur-xl shadow-card rounded-full px-8 py-5 w-full max-w-2xl">
+            <input 
+                id="query"
+                type="text" 
+                placeholder="салаты • горячее • супы • стейки..."
+                class="w-full bg-transparent text-white text-xl placeholder-white/60 focus:outline-none"
+            >
+        </div>
+
+        <button onclick="search()"
+            class="px-10 py-5 bg-gradient-to-r from-accent1 to-accent2 text-black font-extrabold rounded-full text-xl shadow-xl hover:scale-105 transition-transform">
             Найти
         </button>
     </div>
 
-    <!-- Кнопки CRUD -->
-    <div class="flex justify-center gap-6 mb-12 flex-wrap">
-        <a href="{% url 'restaurants:dish-add' %}" class="px-8 py-4 bg-white/20 backdrop-blur-lg rounded-full font-bold text-lg hover:bg-white/30 transition shadow-xl">
+    <!-- CRUD BUTTONS -->
+    <div class="flex justify-center gap-6 mb-16 flex-wrap">
+        <a href="{% url 'restaurants:dish-add' %}"
+           class="px-8 py-4 bg-white/10 border border-white/10 backdrop-blur-xl rounded-full font-bold text-lg hover:bg-white/20 shadow-card transition">
             + Добавить блюдо
         </a>
-        <a href="{% url 'restaurants:dish-list' %}" class="px-8 py-4 bg-white/20 backdrop-blur-lg rounded-full font-bold text-lg hover:bg-white/30 transition shadow-xl">
+
+        <a href="{% url 'restaurants:dish-list' %}"
+           class="px-8 py-4 bg-white/10 border border-white/10 backdrop-blur-xl rounded-full font-bold text-lg hover:bg-white/20 shadow-card transition">
             Все блюда
         </a>
     </div>
 
-    <!-- Результаты -->
-    <div id="results" class="text-center text-xl">Начни поиск...</div>
+    <!-- RESULTS -->
+    <div id="results" class="text-center text-xl opacity-90">Начни поиск...</div>
+
 </div>
 
+
+<!-- LOGIC -->
 <script>
 async function search() {
     const q = document.getElementById('query').value.trim();
@@ -50,26 +87,43 @@ async function search() {
     const resp = await fetch(`/search/?q=${encodeURIComponent(q)}`);
     const dishes = await resp.json();
 
-    console.log(dishes); // Проверка, что данные пришли
-
     div.innerHTML = dishes.length === 0 
-        ? `<p class="text-3xl mt-20 opacity-80">😔 Ничего не найдено</p>`
-        : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
+        ? `<p class="text-3xl mt-20 opacity-80"> Ничего не найдено</p>`
+        : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 mt-12">
             ${dishes.map(d => `
-                <div class="bg-white/10 backdrop-blur-xl rounded-3xl p-8 shadow-2xl hover:scale-105 transition transform">
-                    <img src="${d.photo || '/static/default_dish.png'}" alt="${d.name}" class="mb-4 w-full h-48 object-cover rounded-2xl">
+                <div class="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-card hover:scale-105 transition">
+                    <img 
+                        src="${d.photo || '/static/default_dish.png'}"
+                        class="w-full h-48 object-cover rounded-2xl mb-5 shadow-lg"
+                    >
+
                     <h3 class="text-3xl font-bold mb-3">${d.name}</h3>
-                    <p class="text-xl opacity-90 mb-2">Ресторан: <span class="font-bold">${d.restaurant || 'Не указан'}</span></p>
-                    <p class="text-4xl font-black text-yellow-400 mb-6">${d.price != null ? d.price + ' ₽' : 'Цена не указана'}</p>
+
+                    <p class="text-lg opacity-90 mb-1">
+                        Ресторан: 
+                        <span class="font-bold text-accent2">${d.restaurant || 'Не указан'}</span>
+                    </p>
+
+                    <p class="text-4xl font-black text-accent1 mb-6">
+                        ${d.price != null ? d.price + ' ₽' : 'Цена не указана'}
+                    </p>
+
                     <div class="flex flex-wrap gap-3">
-                        <a href="/dishes/${d.id}/" class="px-5 py-3 bg-green-500 rounded-full font-bold hover:bg-green-400">Подробнее</a>
-                        <a href="/dishes/${d.id}/pdf/" class="px-5 py-3 bg-purple-500 rounded-full font-bold hover:bg-purple-400">PDF</a>
+                        <a href="/dishes/${d.id}/"
+                           class="px-5 py-3 bg-accent1 text-black font-bold rounded-full hover:bg-accent1/80 transition">
+                            Подробнее
+                        </a>
+
+                        <a href="/dishes/${d.id}/pdf/"
+                           class="px-5 py-3 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/80 transition">
+                            PDF
+                        </a>
                     </div>
                 </div>
             `).join('')}
            </div>`;
 }
-
 </script>
+
 </body>
 </html>

@@ -5,95 +5,96 @@
     <meta charset="UTF-8">
     <title>{{ dish.name }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
                     colors: {
-                        brand: '#ff6a3d',
+                        bg: '#0a2e24',
+                        card: 'rgba(30, 58, 48, 0.75)',
+                        lime: '#b0ff4f',
+                        yellow: '#ffed4e',
                     }
                 }
             }
         }
     </script>
+    <style>
+        body { background: #0a2e24; }
+        .leaf { position: absolute; opacity: 0.2; font-size: 5rem; pointer-events: none; animation: float 35s infinite linear; z-index: 0; }
+        @keyframes float { 0% { transform: translateY(100vh) rotate(0deg); } 100% { transform: translateY(-100px) rotate(360deg); } }
+    </style>
 </head>
 
-<body class="bg-gray-100 text-gray-900">
+<body class="text-white relative min-h-screen">
 
-<div class="max-w-3xl mx-auto py-10">
+    <div class="leaf fixed text-green-400/30 top-40 left-10">Leaf</div>
+    <div class="leaf fixed text-green-500/20 bottom-32 right-20" style="animation-delay: -15s;">Leaf</div>
 
-    <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
-    <div class="flex justify-between items-center mb-8">
-        <h1 class="text-3xl font-bold text-brand">{{ dish.name }}</h1>
-        <a href="/" class="px-4 py-2 bg-gray-800 text-white rounded-lg font-semibold text-sm hover:bg-gray-900 transition">
-            ← На главную
-        </a>
-    </div>
+    <div class="max-w-3xl mx-auto py-10 px-6">
 
-    <!-- Информация о блюде -->
-    <div class="bg-white p-5 shadow-md rounded-xl mb-6">
-        <p class="text-gray-600 mt-1 text-sm">
-            Ресторан: <span class="font-medium">{{ dish.restaurant.name }}</span>
-        </p>
-        <p class="text-gray-700 font-semibold mt-2">
-            Цена: {{ dish.price }} ₽
-        </p>
-        <p class="text-gray-700 mt-2">{{ dish.description }}</p>
-
-        <!-- КНОПКИ -->
-        <div class="mt-5 flex gap-3">
-            <a href="{% url 'restaurants:dish-edit' dish.pk %}"
-               class="px-3 py-2 rounded-md bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition">
-                ✏️ Редактировать
+        <!-- ВЕРХНЯЯ ПАНЕЛЬ — оставил как было, только цвета -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-4xl font-bold text-lime">{{ dish.name }}</h1>
+            <a href="/" class="px-6 py-3 bg-white/10 backdrop-blur-md border border-white/20 text-white rounded-2xl font-medium hover:bg-white/20 transition">
+                ← На главную
             </a>
-
-            <a href="{% url 'restaurants:dish-delete' dish.pk %}"
-               class="px-3 py-2 rounded-md bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition">
-                🗑 Удалить
-            </a>
-            <a href="{% url 'restaurants:dish-pdf' dish.pk %}"
-   class="px-3 py-2 rounded-md bg-green-600 text-white text-sm">
-   📄 Скачать PDF
-</a>
-
         </div>
-    </div>
 
-    <!-- Отзывы -->
-    <div class="bg-white p-5 shadow-md rounded-xl mb-6">
-        <h2 class="text-xl font-bold mb-4 text-brand">Отзывы</h2>
-        {% if reviews %}
-            <div class="space-y-4">
-                {% for review in reviews %}
-                    <div class="border border-gray-300 rounded-xl p-4 bg-white">
-                        <p class="font-semibold">{{ review.user.username }} — {{ review.rating }}/5</p>
-                        <p class="text-gray-700">{{ review.text }}</p>
-                    </div>
-                {% endfor %}
+        <!-- Информация о блюде -->
+        <div class="bg-card/80 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-8 mb-6">
+            <p class="text-green-100 text-lg">
+                Ресторан: <span class="font-semibold text-white">{{ dish.restaurant.name }}</span>
+            </p>
+            <p class="text-3xl font-bold text-lime mt-3">
+                Цена: {{ dish.price }} ₽
+            </p>
+            <p class="text-green-100 mt-4 leading-relaxed">{{ dish.description }}</p>
+
+            <div class="mt-6">
+                <a href="{% url 'restaurants:dish-pdf' dish.pk %}"
+                   class="inline-block px-6 py-3 rounded-full bg-yellow text-black font-bold hover:scale-105 transition">
+                   Скачать PDF
+                </a>
             </div>
+        </div>
+
+        <!-- Отзывы -->
+        <div class="bg-card/80 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-8 mb-6">
+            <h2 class="text-2xl font-bold mb-6 text-lime">Отзывы</h2>
+            {% if reviews %}
+                <div class="space-y-4">
+                    {% for review in reviews %}
+                        <div class="bg-white/10 backdrop-blur-md border border-white/10 rounded-xl p-5">
+                            <p class="font-semibold text-lime">{{ review.user.username }} — {{ review.rating }}/5 ★</p>
+                            <p class="text-green-100 mt-1">{{ review.text }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-green-300/60 italic">Пока нет отзывов…</p>
+            {% endif %}
+        </div>
+
+        <!-- Форма добавления отзыва -->
+        {% if user.is_authenticated %}
+        <div class="bg-card/80 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-8">
+            <h2 class="text-2xl font-bold mb-6 text-lime">Оставить отзыв</h2>
+            <form method="post" action="{% url 'restaurants:add-review' dish.pk %}" class="space-y-5">
+                {% csrf_token %}
+                {{ review_form.as_p|safe }}
+                <button type="submit"
+                        class="w-full py-4 bg-lime text-black font-bold rounded-2xl hover:scale-105 transition shadow-lg">
+                    Отправить
+                </button>
+            </form>
+        </div>
         {% else %}
-            <p class="text-gray-500 italic">Пока нет отзывов…</p>
+            <p class="text-green-300/70 italic text-center text-lg">Войдите, чтобы оставить отзыв.</p>
         {% endif %}
+
     </div>
-
-    <!-- Форма добавления отзыва -->
-    {% if user.is_authenticated %}
-    <div class="bg-white p-5 shadow-md rounded-xl mb-6">
-        <h2 class="text-xl font-bold mb-4 text-brand">Оставить отзыв</h2>
-        <form method="post" action="{% url 'restaurants:add-review' dish.pk %}" class="space-y-4">
-            {% csrf_token %}
-            {{ review_form.as_p|safe }}
-            <button type="submit"
-                    class="px-4 py-2 bg-brand text-white rounded-lg font-semibold hover:bg-orange-600 transition">
-                Отправить
-            </button>
-        </form>
-    </div>
-    {% else %}
-        <p class="text-gray-500 italic mb-6">Войдите, чтобы оставить отзыв.</p>
-    {% endif %}
-
-</div>
-
 </body>
 </html>

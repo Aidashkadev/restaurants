@@ -1,25 +1,139 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ dish.dish_name }}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
+                    colors: {
+                        bg: '#0a2e24',
+                        card: 'rgba(30, 58, 48, 0.75)',
+                        lime: '#b0ff4f',
+                        yellow: '#ffed4e',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
-        body { font-family: Arial, sans-serif; color: #333; }
-        h1 { text-align: center; }
-        img { max-width: 100%; margin-bottom: 20px; }
-        p { font-size: 16px; }
+        body { background: #0a2e24; }
+        .leaf {
+            position: absolute;
+            opacity: 0.25;
+            font-size: 5rem;
+            pointer-events: none;
+            animation: float 28s infinite linear;
+            z-index: 0;
+        }
+        @keyframes float {
+            0%   { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-100px) rotate(360deg); }
+        }
     </style>
 </head>
-<body>
-    <h1>{{ dish.dish_name }}</h1>
-    <p><strong>Ресторан:</strong> {{ dish.restaurant.name }}</p>
-    <p><strong>Описание:</strong> {{ dish.description }}</p>
-    <p><strong>Отзыв:</strong> {% if dish.review_set.first %}{{ dish.review_set.first.text }}{% endif %}</p>
-    {% if dish.photo %}
-        if dish.image:
-    c.drawImage(dish.image.path, 50, y - 200, width=200, height=200)
 
-    {% endif %}
-    <p><strong>Цена:</strong> {{ dish.price }} ₽</p>
+<body class="min-h-screen text-white relative overflow-hidden">
+
+    <!-- Листочки на фоне -->
+    <div class="leaf fixed text-green-400/30 top-10 left-20">Leaf</div>
+    <div class="leaf fixed text-green-500/20 bottom-40 right-10" style="animation-delay: -10s;">Leaf</div>
+    <div class="leaf fixed text-green-300/30 top-1/3 left-1/2" style="animation-delay: -18s;">Leaf</div>
+
+    <div class="relative z-10 max-w-5xl mx-auto px-6 py-12">
+
+        <!-- Кнопка назад -->
+        <a href="{% url 'restaurants:dish-list' %}" class="inline-block mb-8 text-green-200 hover:text-lime transition">
+            ← Вернуться к списку блюд
+        </a>
+
+        <div class="bg-card/80 backdrop-blur-2xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+
+            <!-- Большое фото -->
+            {% if dish.image %}
+                <div class="h-96 md:h-[500px] overflow-hidden">
+                    <img src="{{ dish.image.url }}" alt="{{ dish.dish_name }}"
+                         class="w-full h-full object-cover">
+                </div>
+            {% else %}
+                <div class="h-96 md:h-[500px] bg-gradient-to-br from-green-900/50 to-green-800/30 flex items-center justify-center">
+                    <span class="text-6xl text-green-300/30">Блюдо</span>
+                </div>
+            {% endif %}
+
+            <div class="p-10 md:p-16">
+
+                <!-- Название блюда -->
+                <h1 class="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-lime to-green-300 bg-clip-text text-transparent">
+                    {{ dish.dish_name }}
+                </h1>
+
+                <!-- Основная инфа -->
+                <div class="grid md:grid-cols-2 gap-8 text-lg">
+
+                    <div>
+                        <p class="text-green-200 mb-4">
+                            <span class="font-semibold text-white">Ресторан:</span><br>
+                            {{ dish.restaurant.name }}
+                        </p>
+
+                        {% if dish.description %}
+                        <p class="text-green-100 leading-relaxed mb-6">
+                            <span class="font-semibold text-white">Описание:</span><br>
+                            {{ dish.description|linebreaks }}
+                        </p>
+                        {% endif %}
+
+                        {% if dish.review_set.first %}
+                        <p class="text-green-100 italic">
+                            <span class="font-semibold text-white">Отзыв:</span><br>
+                            «{{ dish.review_set.first.text }}»
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Цена огромная -->
+                    <div class="text-right md:text-left">
+                        <p class="text-6xl md:text-8xl font-black text-lime drop-shadow-lg">
+                            {{ dish.price }} ₽
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Кнопки в стиле всех остальных страниц -->
+                <div class="flex flex-wrap gap-6 justify-center mt-12">
+                    <a href="{% url 'restaurants:dish-edit' dish.pk %}"
+                       class="px-12 py-5 rounded-full bg-lime text-black font-bold text-xl
+                              hover:bg-[#c0ff6e] hover:scale-105 shadow-2xl transition-all duration-300">
+                        Редактировать
+                    </a>
+
+                    <a href="{% url 'restaurants:dish-pdf' dish.pk %}"
+                       class="px-12 py-5 rounded-full bg-yellow text-black font-bold text-xl
+                              hover:bg-[#ffee70] hover:scale-105 shadow-2xl transition-all duration-300">
+                        PDF
+                    </a>
+
+                    <a href="{% url 'restaurants:dish-delete' dish.pk %}"
+                       class="px-12 py-5 rounded-full bg-red-600/30 backdrop-blur-md border border-red-500/50
+                              text-white font-bold text-xl hover:bg-red-600/50 hover:scale-105
+                              transition-all duration-300">
+                        Удалить
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>

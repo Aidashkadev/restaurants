@@ -1,6 +1,7 @@
+from turtle import home
 from django.urls import path
 from .api import search_dishes
-from .views import SearchPage, export_dish_pdf
+from .views import SearchPage, export_dish_pdf, some_home_view, user_login
 from .views import DishListView, DishCreateView, DishUpdateView, DishDeleteView, ReviewCreateView, DishDetailView
 app_name = 'restaurants'   # ← добавляем namespace, очень полезно
 from django.contrib.auth.views import LogoutView
@@ -20,6 +21,8 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),
     path('dishes/<int:pk>/pdf/', export_dish_pdf, name='dish-pdf'),
     path('dishes/pdf/', DishPDFView.as_view(), name='dishes_pdf'),
+    path('login/', user_login, name='login'),
+    path('', some_home_view, name='home'),  # главная страница после входа
 ]
 
 if settings.DEBUG:
