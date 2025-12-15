@@ -1,194 +1,125 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="ru" class="scroll-smooth">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Все блюда</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Poppins', 'sans-serif'] },
                     colors: {
-                        primary: '#1a3c34',
-                        accent: '#4caf50',
-                        glass: 'rgba(255, 255, 255, 0.12)',
-                        'glass-border': 'rgba(255, 255, 255, 0.2)',
+                        bg1: "#0f2a12",
+                        bg2: "#234b2a",
+                        accent1: "#8ee07a",  // зелёный
+                        accent2: "#ffd66b",  // жёлтый
                     },
-                    backdropBlur: { xs: '2px' }
+                    boxShadow: {
+                        card: "0 12px 40px rgba(0,0,0,0.5)",
+                    },
                 }
             }
         }
     </script>
 
-    <style>
-    body {
-        background: linear-gradient(135deg, #0f2923 0%, #1a3c34 50%, #112e2a 100%);
-        position: relative;
-        overflow-x: hidden;
-    }
-
-    /* УБИЙСТВЕННО ПЛАВНЫЕ ХОВЕРЫ БЕЗ ЛАГОВ */
-    .dish-card {
-        /* Включаем GPU-ускорение — это главное */
-        transform: translateZ(0);
-        backface-visibility: hidden;
-        will-change: transform;
-
-        /* Только transform и opacity — это самые быстрые свойства */
-        transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .dish-card:hover {
-        /* Только лёгкий подъём и чуть увеличение — летает везде */
-        transform: translateY(-16px) scale(1.04);
-    }
-
-    /* Фото — тоже только transform */
-    .dish-card img {
-        transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .dish-card:hover img {
-        transform: scale(1.1);
-    }
-
-    /* Тень делаем не через box-shadow (тяжело), а через псевдоэлемент */
-    .dish-card::after {
-        
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: 1.5rem;
-        background: radial-gradient(circle at center, rgba(0,0,0,0.5) 0%, transparent 70%);
-        opacity: 0;
-        transition: opacity 0.9s;
-        pointer-events: none;
-        z-index: -1;
-    }
-    .dish-card:hover::after {
-        opacity: 1;
-    }
-
-    /* Кнопки — только transform */
-    .btn-hover, .add-button, .home-btn {
-        transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .btn-hover:hover,
-    .add-button:hover,
-    .home-btn:hover {
-        transform: translateY(-6px);
-    }
-
-    /* Листочки — чуть легче */
-    .leaf {
-        position: absolute;
-        opacity: 0.3;
-        animation: float 32s infinite linear;
-        pointer-events: none;
-        z-index: 0;
-    }
-    @keyframes float {
-        from { transform: translateY(100vh) rotate(0deg); }
-        to   { transform: translateY(-120px) rotate(360deg); }
-    }
-</style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 </head>
 
-<body class="min-h-screen text-white relative">
+<body class="font-inter text-white bg-gradient-to-br from-bg1 via-bg2 to-bg1 min-h-screen">
 
-    <!-- Листочки -->
-    <div class="leaf fixed top-10 left-10 text-green-400 text-6xl">Leaf</div>
-    <div class="leaf fixed top-40 right-20 text-green-500 text-5xl" style="animation-delay: -5s;">Leaf</div>
-    <div class="leaf fixed bottom-20 left-32 text-green-300 text-7xl" style="animation-delay: -12s;">Leaf</div>
-    <div class="leaf fixed top-1/2 right-10 text-green-400 text-6xl" style="animation-delay: -8s;">Leaf</div>
+<div class="max-w-7xl mx-auto px-8 py-24">
 
-    <div class="relative z-10 min-h-screen backdrop-blur-3xl">
-        <div class="max-w-7xl mx-auto px-6 py-12">
+    <!-- Шапка -->
+    <div class="flex justify-between items-center mb-16">
+        <h1 class="text-6xl font-extrabold tracking-tight drop-shadow-2xl">
+            <span class="text-accent1">Все</span> блюда
+        </h1>
 
-            <!-- Шапка -->
-            <div class="flex justify-between items-center mb-12">
-                <h1 class="text-5xl md:text-6xl font-extrabold bg-clip-text text-transparent 
-                           bg-gradient-to-r from-green-300 to-green-100 drop-shadow-2xl">
-                    Все блюда
-                </h1>
+        <a href="{% url 'restaurants:search_page' %}"
+           class="px-10 py-5 bg-white/10 border border-white/20 text-white font-bold rounded-full hover:bg-white/20 transition">
+            ← На главную
+        </a>
+    </div>
 
-                <a href="/"
-                   class="px-8 py-4 rounded-full bg-glass border border-glass-border
-                          backdrop-blur-xl shadow-2xl home-btn text-lg font-medium">
-                    ← На главную
+    <!-- Кнопка добавить (только для админов) -->
+    {% if user.is_staff %}
+    <a href="{% url 'restaurants:dish-add' %}"
+       class="inline-flex items-center gap-4 mb-16 px-10 py-6 rounded-full 
+              bg-accent1 text-black font-bold text-xl hover:bg-accent1/90 transition shadow-2xl">
+        + Добавить новое блюдо
+    </a>
+    {% endif %}
+
+    <!-- Сетка блюд -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+    {% for dish in object_list %}
+    <div class="bg-white/10 backdrop-blur-xl rounded-3xl overflow-hidden shadow-card hover:scale-105 transition duration-500 border border-white/10">
+        <div class="h-60 bg-white/5 flex items-center justify-center overflow-hidden">
+            {% if dish.photo %}
+                <img src="{{ dish.photo.url }}" alt="{{ dish.name }}" 
+                     class="w-full h-full object-cover">
+            {% elif dish.image %}
+                <img src="{{ dish.image.url }}" alt="{{ dish.name }}" 
+                     class="w-full h-full object-cover">
+            {% else %}
+                <div class="text-4xl text-white/30">Нет фото</div>
+            {% endif %}
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-3xl font-bold mb-2">{{ dish.name }}</h3>
+            <p class="text-lg opacity-90 mb-3">
+                Ресторан: <span class="font-bold text-accent2">{{ dish.restaurant }}</span>
+            </p>
+            <div class="text-3xl font-black text-accent1 mb-6">
+                {{ dish.price }} ₽
+            </div>
+
+            <div class="flex flex-wrap gap-4">
+                <a href="{% url 'restaurants:dish-detail' dish.pk %}"
+                   class="flex-1 text-center py-3 bg-accent1 text-black font-bold text-lg rounded-full hover:bg-accent1/90 transition shadow-md">
+                    Подробнее
+                </a>
+
+                {% if user.is_staff %}
+                <a href="{% url 'restaurants:dish-edit' dish.pk %}"
+                   class="px-6 py-3 bg-white/10 text-white font-bold rounded-full hover:bg-white/20 transition border border-white/20 text-sm">
+                    Редактировать
+                </a>
+
+                <a href="{% url 'restaurants:dish-delete' dish.pk %}"
+                   class="px-6 py-3 bg-red-600/80 text-white font-bold rounded-full hover:bg-red-600 transition shadow-md text-sm">
+                    Удалить
+                </a>
+                {% endif %}
+
+                <a href="{% url 'restaurants:dish-pdf' dish.pk %}"
+                   class="flex-1 text-center py-3 bg-accent2 text-black font-bold text-lg rounded-full hover:bg-accent2/90 transition shadow-md">
+                    PDF
                 </a>
             </div>
-
-            <!-- Кнопка добавить -->
-            <a href="{% url 'restaurants:dish-add' %}"
-               class="inline-flex items-center gap-3 mb-12 px-8 py-5 rounded-3xl 
-                      bg-gradient-to-r from-accent to-green-400 text-black font-bold text-lg
-                      shadow-2xl add-button">
-                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z"/></svg>
-                Добавить новое блюдо
-            </a>
-
-            <!-- Сетка блюд -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {% for dish in object_list %}
-                <div class="group relative dish-card bg-glass border border-glass-border 
-                            backdrop-blur-xl rounded-3xl overflow-hidden shadow-2xl">
-
-                    <div class="h-64 bg-gradient-to-br from-green-700/40 to-green-900/60 
-                                  flex items-center justify-center border-b border-glass-border overflow-hidden">
-                        {% if dish.image %}
-                            <img src="{{ dish.image.url }}" alt="{{ dish.name }}" 
-                                 class="w-full h-full object-cover">
-                        {% else %}
-                            <div class="text-6xl text-green-300/30">Dish</div>
-                        {% endif %}
-                    </div>
-
-                    <div class="p-8">
-                        <h3 class="text-2xl font-bold mb-2 group-hover:text-green-200 transition-colors duration-500">
-                            {{ dish.name }}
-                        </h3>
-                        <p class="text-green-200/80 text-sm mb-4">{{ dish.restaurant }}</p>
-                        <div class="text-3xl font-extrabold text-green-300 mb-6">
-                            {{ dish.price }} ₽
-                        </div>
-
-                        <div class="flex flex-wrap gap-3">
-                            <a href="{% url 'restaurants:dish-detail' dish.pk %}"
-                               class="flex-1 text-center py-3 rounded-2xl bg-white/20 backdrop-blur-md
-                                      btn-hover font-semibold hover:bg-accent hover:text-black">
-                                Подробнее
-                            </a>
-                            <a href="{% url 'restaurants:dish-edit' dish.pk %}"
-                               class="px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md btn-hover hover:bg-white/25">
-                                Edit
-                            </a>
-                            <a href="{% url 'restaurants:dish-delete' dish.pk %}"
-                               class="px-5 py-3 rounded-2xl bg-red-600/30 backdrop-blur-md btn-hover hover:bg-red-600/50">
-                                Delete
-                            </a>
-                            <a href="{% url 'restaurants:dish-pdf' dish.pk %}"
-                               class="px-5 py-3 rounded-2xl bg-white/10 backdrop-blur-md btn-hover hover:bg-white/25">
-                                PDF
-                            </a>
-                        </div>
-                    </div>
-                </div>
-                {% empty %}
-                    <div class="col-span-full text-center py-20">
-                        <p class="text-3xl text-white/60 font-light">Пока нет ни одного блюда…</p>
-                        <p class="mt-4 text-green-300">Добавьте первое — и оно появится здесь</p>
-                    </div>
-                {% endfor %}
-            </div>
-
         </div>
     </div>
+    {% empty %}
+        <div class="col-span-full text-center py-32">
+            <p class="text-4xl opacity-70 font-light">Пока нет ни одного блюда</p>
+            <p class="mt-6 text-2xl text-accent1">
+                {% if user.is_staff %}
+                    Добавьте первое блюдо!
+                {% else %}
+                    Скоро здесь появятся вкусные предложения
+                {% endif %}
+            </p>
+        </div>
+    {% endfor %}
+</div>
+
+
+</div>
+
 </body>
 </html>

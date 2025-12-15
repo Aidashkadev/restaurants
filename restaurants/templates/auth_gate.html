@@ -1,0 +1,87 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход / Регистрация | FoodMap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg1: "#0f2a12",
+                        bg2: "#234b2a",
+                        accent1: "#8ee07a",
+                        accent2: "#ffd66b",
+                    },
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="font-inter text-white bg-gradient-to-br from-bg1 via-bg2 to-bg1 min-h-screen flex items-center justify-center">
+
+<div class="bg-gradient-to-br from-bg2 to-bg1 p-10 rounded-3xl shadow-2xl border border-white/10 max-w-md w-full mx-4">
+    <h2 class="text-4xl font-extrabold text-center mb-8 text-accent1">Добро пожаловать!</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="text-center mb-4 {% if message.tags == 'error' %}text-red-400{% else %}text-accent1{% endif %} font-bold">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+    <div class="space-y-8">
+        <!-- Логин -->
+        <div>
+            <h3 class="text-2xl font-bold text-center mb-4">Войти</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <input type="text" name="username" placeholder="Логин" required
+                       class="w-full px-6 py-4 mb-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password" placeholder="Пароль" required
+                       class="w-full px-6 py-4 mb-6 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <button type="submit" name="login"
+                        class="w-full py-4 bg-accent1 text-black font-extrabold text-xl rounded-full hover:bg-accent1/90 transition shadow-lg">
+                    Войти
+                </button>
+            </form>
+        </div>
+
+        <div class="text-center text-white/60 text-xl">или</div>
+
+        <!-- Регистрация -->
+        <div>
+            <h3 class="text-2xl font-bold text-center mb-4">Регистрация</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ next }}">
+
+                <input type="text" name="username" placeholder="Придумайте логин" required
+                       class="w-full px-6 py-4 mb-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password1" placeholder="Пароль" required
+                       class="w-full px-6 py-4 mb-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password2" placeholder="Повторите пароль" required
+                       class="w-full px-6 py-4 mb-6 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <button type="submit" name="register"
+                        class="w-full py-4 bg-accent2 text-black font-extrabold text-xl rounded-full hover:bg-accent2/90 transition shadow-lg">
+                    Зарегистрироваться
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

@@ -135,12 +135,15 @@ REST_FRAMEWORK = {
 }
 
 
-LOGIN_URL = '/accounts/login/'
-LOGIN_REDIRECT_URL = '/dishes/'
-LOGOUT_REDIRECT_URL = '/accounts/login/'
+LOGIN_URL = '/auth/gate/'
+
+
 
 
 import os
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+
+AUTH_PASSWORD_VALIDATORS = []

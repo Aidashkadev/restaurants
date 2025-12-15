@@ -5,7 +5,7 @@ class DishForm(forms.ModelForm):
     class Meta:
         model = Dish
         fields = ['name', 'description', 'price', 'restaurant' , 'photo']
-
+    
 class ReviewForm(forms.ModelForm):
     class Meta:
         model = Review

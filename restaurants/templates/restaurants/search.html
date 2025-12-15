@@ -31,99 +31,328 @@
 
 <body class="font-inter text-white bg-gradient-to-br from-bg1 via-bg2 to-bg1 min-h-screen">
 
-<div class="container mx-auto px-6 py-14 max-w-6xl">
-
-    <!-- TITLE -->
-    <div class="text-center mb-12">
-        <h1 class="text-6xl font-extrabold tracking-tight drop-shadow-2xl">
-            <span class="text-accent1">Food</span>Map
-        </h1>
-        <p class="text-2xl opacity-90 mt-3">Найди своё идеальное блюдо за секунду</p>
-    </div>
-
-    <!-- SEARCH BAR -->
-    <div class="flex justify-center gap-4 mb-12 flex-wrap">
-        <div class="bg-white/10 border border-white/10 backdrop-blur-xl shadow-card rounded-full px-8 py-5 w-full max-w-2xl">
-            <input 
-                id="query"
-                type="text" 
-                placeholder="салаты • горячее • супы • стейки..."
-                class="w-full bg-transparent text-white text-xl placeholder-white/60 focus:outline-none"
-            >
+<header class="fixed top-0 left-0 right-0 z-40 bg-black/40 backdrop-blur-2xl border-b border-white/10">
+    <div class="container mx-auto px-8 py-6 flex justify-between items-center max-w-7xl">
+        <!-- Левый угол: Привет или логотип -->
+        <div class="text-4xl font-extrabold tracking-tight">
+            {% if user.is_authenticated %}
+                Привет, <span class="text-accent1">{{ user.username }}</span>!
+            {% else %}
+                <span class="text-accent1">Food</span>Map
+            {% endif %}
         </div>
 
-        <button onclick="search()"
-            class="px-10 py-5 bg-gradient-to-r from-accent1 to-accent2 text-black font-extrabold rounded-full text-xl shadow-xl hover:scale-105 transition-transform">
-            Найти
-        </button>
+        <!-- Правый угол: кнопки -->
+        <div class="flex items-center gap-8">
+            {% if user.is_authenticated %}
+                {% if user.is_staff %}
+                <a href="{% url 'restaurants:dish-add' %}"
+                   class="px-10 py-4 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/90 transition shadow-2xl">
+                    + Добавить блюдо
+                </a>
+                {% endif %}
+
+                <!-- Кнопка "Все блюда" — для всех авторизованных (и админов, и обычных юзеров) -->
+                <a href="{% url 'restaurants:dish-list' %}"
+                   class="px-10 py-4 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/90 transition shadow-2xl">
+                    Все блюда
+                </a>
+
+                <form method="post" action="{% url 'restaurants:logout' %}" class="inline">
+                    {% csrf_token %}
+                    <button type="submit" class="px-10 py-4 bg-gray-700 text-white font-bold rounded-full hover:bg-gray-600 transition shadow-xl">
+                        Выйти
+                    </button>
+                </form>
+            {% else %}
+                <button onclick="document.getElementById('auth-modal').classList.remove('hidden')"
+                        class="px-10 py-4 bg-accent1 text-black font-bold rounded-full hover:bg-accent1/90 transition shadow-2xl">
+                    Войти
+                </button>
+
+                <button onclick="document.getElementById('auth-modal').classList.remove('hidden')"
+                        class="px-10 py-4 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/90 transition shadow-2xl">
+                    Регистрация
+                </button>
+            {% endif %}
+        </div>
     </div>
+</header>
 
-    <!-- CRUD BUTTONS -->
-    <div class="flex justify-center gap-6 mb-16 flex-wrap">
-        <a href="{% url 'restaurants:dish-add' %}"
-           class="px-8 py-4 bg-white/10 border border-white/10 backdrop-blur-xl rounded-full font-bold text-lg hover:bg-white/20 shadow-card transition">
-            + Добавить блюдо
-        </a>
+<div class="pt-24">
+    <div class="container mx-auto px-6 py-14 max-w-6xl">
 
-        <a href="{% url 'restaurants:dish-list' %}"
-           class="px-8 py-4 bg-white/10 border border-white/10 backdrop-blur-xl rounded-full font-bold text-lg hover:bg-white/20 shadow-card transition">
-            Все блюда
-        </a>
+        <div class="text-center mb-12">
+            <h1 class="text-6xl font-extrabold tracking-tight drop-shadow-2xl">
+                <span class="text-accent1">Food</span>Map
+            </h1>
+            <p class="text-2xl opacity-90 mt-3">Найди своё идеальное блюдо за секунду</p>
+        </div>
+
+        <div class="flex justify-center gap-4 mb-12 flex-wrap">
+            <div class="bg-white/10 border border-white/10 backdrop-blur-xl shadow-card rounded-full px-8 py-5 w-full max-w-2xl">
+                <input id="query" type="text" placeholder="салаты • горячее • супы • стейки..."
+                       class="w-full bg-transparent text-white text-xl placeholder-white/60 focus:outline-none"
+                       {% if user.is_authenticated %}autofocus{% endif %}>
+            </div>
+            <button onclick="search()"
+                    class="px-10 py-5 bg-gradient-to-r from-accent1 to-accent2 text-black font-extrabold rounded-full text-xl shadow-xl hover:scale-105 transition-transform">
+                Найти
+            </button>
+        </div>
+
+        <div id="results" class="text-center text-xl opacity-90">Начни поиск...</div>
+
     </div>
-
-    <!-- RESULTS -->
-    <div id="results" class="text-center text-xl opacity-90">Начни поиск...</div>
-
 </div>
 
+<div id="auth-modal" class="{% if not user.is_authenticated %}flex{% else %}hidden{% endif %} fixed inset-0 bg-black/90 backdrop-blur-md items-center justify-center z-50">
+    <div class="bg-gradient-to-br from-bg2 to-bg1 p-10 rounded-3xl shadow-2xl border border-white/10 max-w-md w-full mx-4 relative">
+        <button onclick="document.getElementById('auth-modal').classList.add('hidden')"
+                class="absolute top-4 right-6 text-4xl opacity-60 hover:opacity-100">&times;</button>
 
-<!-- LOGIC -->
+        <h2 class="text-4xl font-extrabold text-center mb-6 text-accent1">Добро пожаловать!</h2>
+
+        <!-- Показ ошибок -->
+        {% if messages %}
+        <div class="mb-6 text-center">
+            {% for message in messages %}
+            <p class="{% if message.tags == 'error' %}text-red-400{% else %}text-accent1{% endif %} font-bold text-lg">
+                {{ message }}
+            </p>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Форма входа -->
+        <div id="login-form" class="space-y-6">
+            <form method="post" action="{% url 'restaurants:auth_gate' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+
+                <input type="text" name="username" placeholder="Логин" required autocomplete="username"
+                       class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password" placeholder="Пароль" required autocomplete="current-password"
+                       class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <button type="submit" name="login"
+                        class="w-full py-4 bg-accent1 text-black font-extrabold text-xl rounded-full hover:bg-accent1/90 transition shadow-lg">
+                    Войти
+                </button>
+            </form>
+
+            <div class="text-center">
+                <button onclick="showRegister()" class="text-accent2 underline hover:text-accent1 transition text-lg">
+                    Нет аккаунта? Зарегистрироваться
+                </button>
+            </div>
+        </div>
+
+        <!-- Форма регистрации -->
+        <div id="register-form" class="space-y-6 hidden">
+            <h3 class="text-2xl font-bold text-center mb-6">Регистрация</h3>
+            <form method="post" action="{% url 'restaurants:auth_gate' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+
+                <input type="text" name="username" placeholder="Придумайте логин" required
+                       class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password1" placeholder="Пароль" required autocomplete="new-password"
+                       class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <input type="password" name="password2" placeholder="Повторите пароль" required autocomplete="new-password"
+                       class="w-full px-6 py-4 bg-white/10 border border-white/20 rounded-full text-white placeholder-white/60 focus:outline-none focus:border-accent1 transition">
+
+                <button type="submit" name="register"
+                        class="w-full py-4 bg-accent2 text-black font-extrabold text-xl rounded-full hover:bg-accent2/90 transition shadow-lg">
+                    Зарегистрироваться
+                </button>
+            </form>
+
+            <div class="text-center">
+                <button onclick="showLogin()" class="text-accent2 underline hover:text-accent1 transition text-lg">
+                    Уже есть аккаунт? Войти
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
+function showRegister() {
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('register-form').classList.remove('hidden');
+    document.querySelector('#register-form input[name="username"]').focus();
+}
+
+function showLogin() {
+    document.getElementById('register-form').classList.add('hidden');
+    document.getElementById('login-form').classList.remove('hidden');
+    document.querySelector('#login-form input[name="username"]').focus();
+}
+
 async function search() {
     const q = document.getElementById('query').value.trim();
     const div = document.getElementById('results');
-    if (!q) return;
+    if (!q) {
+        div.innerHTML = '<p class="text-center text-xl opacity-90">Начни поиск...</p>';
+        return;
+    }
 
-    const resp = await fetch(`/search/?q=${encodeURIComponent(q)}`);
-    const dishes = await resp.json();
+    try {
+        const resp = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
+        if (!resp.ok) throw new Error('Ошибка сервера');
+        const dishes = await resp.json();
 
-    div.innerHTML = dishes.length === 0 
-        ? `<p class="text-3xl mt-20 opacity-80"> Ничего не найдено</p>`
-        : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 mt-12">
-            ${dishes.map(d => `
-                <div class="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-card hover:scale-105 transition">
-                    <img 
-                        src="${d.photo || '/static/default_dish.png'}"
-                        class="w-full h-48 object-cover rounded-2xl mb-5 shadow-lg"
-                    >
+        if (dishes.length === 0) {
+            div.innerHTML = `<p class="text-3xl mt-20 opacity-80">Ничего не найдено 😔</p>`;
+            return;
+        }
 
-                    <h3 class="text-3xl font-bold mb-3">${d.name}</h3>
+        div.innerHTML = `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 mt-12">
+                ${dishes.map(d => `
+                    <div class="bg-white/10 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-card hover:scale-105 transition">
+                        <img src="${d.photo || '/static/default_dish.png'}" alt="${d.name}"
+                             class="w-full h-48 object-cover rounded-2xl mb-5 shadow-lg">
 
-                    <p class="text-lg opacity-90 mb-1">
-                        Ресторан: 
-                        <span class="font-bold text-accent2">${d.restaurant || 'Не указан'}</span>
-                    </p>
+                        <h3 class="text-3xl font-bold mb-3">${d.name}</h3>
 
-                    <p class="text-4xl font-black text-accent1 mb-6">
-                        ${d.price != null ? d.price + ' ₽' : 'Цена не указана'}
-                    </p>
+                        <p class="text-lg opacity-90 mb-1">
+                            Ресторан: 
+                            <span class="font-bold text-accent2">${d.restaurant_name || 'Не указан'}</span>
+                        </p>
 
-                    <div class="flex flex-wrap gap-3">
-                        <a href="/dishes/${d.id}/"
-                           class="px-5 py-3 bg-accent1 text-black font-bold rounded-full hover:bg-accent1/80 transition">
-                            Подробнее
-                        </a>
+                        <p class="text-4xl font-black text-accent1 mb-6">
+                            ${d.price != null ? d.price + ' ₽' : 'Цена не указана'}
+                        </p>
 
-                        <a href="/dishes/${d.id}/pdf/"
-                           class="px-5 py-3 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/80 transition">
-                            PDF
-                        </a>
+                        <div class="flex flex-wrap gap-3">
+                            <a href="/dishes/${d.id}/"
+                               class="px-5 py-3 bg-accent1 text-black font-bold rounded-full hover:bg-accent1/80 transition">
+                                Подробнее
+                            </a>
+
+                            <a href="/dishes/${d.id}/pdf/"
+                               class="px-5 py-3 bg-accent2 text-black font-bold rounded-full hover:bg-accent2/80 transition">
+                                PDF
+                            </a>
+                        </div>
                     </div>
-                </div>
-            `).join('')}
-           </div>`;
+                `).join('')}
+            </div>
+        `;
+    } catch (error) {
+        console.error(error);
+        div.innerHTML = `<p class="text-3xl mt-20 text-red-400">Ошибка при поиске. Попробуйте позже.</p>`;
+    }
+}
+
+document.getElementById('query').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') search();
+});
+
+// Фокус на поле логина при открытии модалки
+if (!document.querySelector('header [href*="logout"]')) {
+    setTimeout(() => {
+        const loginInput = document.querySelector('#login-form input[name="username"]');
+        if (loginInput) loginInput.focus();
+    }, 100);
 }
 </script>
+<footer class="mt-32 relative">
+    <!-- Glow -->
+    <div class="absolute inset-x-0 -top-24 h-48 bg-gradient-to-r from-accent1/20 via-accent2/20 to-accent1/20 blur-3xl"></div>
 
+    <div class="relative bg-black/40 backdrop-blur-2xl border-t border-white/10">
+        <div class="max-w-7xl mx-auto px-8 py-20 grid grid-cols-1 md:grid-cols-3 gap-16">
+
+            <!-- Brand -->
+            <div>
+                <h3 class="text-4xl font-extrabold mb-4">
+                    <span class="text-accent1">Food</span>Map
+                </h3>
+                <p class="text-lg opacity-80 leading-relaxed">
+                    Умный поиск еды.<br>
+                    Быстро. Красиво. Вкусно.
+                </p>
+                <p class="mt-6 text-sm opacity-50">
+                    © {{ now|date:"Y" }} FoodMap.  
+                    Сделано Айданой.
+                </p>
+            </div>
+
+            <!-- Navigation -->
+            <div>
+                <h4 class="text-2xl font-bold mb-6 text-accent2">Навигация</h4>
+                <ul class="space-y-4 text-lg">
+                    <li>
+                        <a href="#" onclick="scrollToTop(); return false;" class="hover:text-accent1 transition">
+                            Главная
+                        </a></li>
+                    <li>
+                        <a href="{% url 'restaurants:dish-list' %}" class="hover:text-accent1 transition">
+                            Все блюда
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url 'restaurants:dish-add' %}" class="hover:text-accent1 transition">
+                            Добавить блюдо
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Social -->
+            <div>
+                <h4 class="text-2xl font-bold mb-6 text-accent2">Связь</h4>
+                <div class="flex flex-wrap gap-4">
+
+                    <a href="https://github.com/AidashkaDev"
+                       target="_blank"
+                       class="px-6 py-3 rounded-full bg-white/10 border border-white/10 hover:bg-accent1 hover:text-black transition font-bold">
+                        GitHub
+                    </a>
+
+                    <a href="https://t.me/adyushka"
+                       target="_blank"
+                       class="px-6 py-3 rounded-full bg-white/10 border border-white/10 hover:bg-accent2 hover:text-black transition font-bold">
+                        Telegram
+                    </a>
+
+                    <a href="https://instagram.com/adyokasan"
+                       target="_blank"
+                       class="px-6 py-3 rounded-full bg-white/10 border border-white/10 hover:bg-pink-400 hover:text-black transition font-bold">
+                        Instagram
+                    </a>
+
+                    <a href="mailto:kolgeldieva_a@iuca.kg"
+                       class="px-6 py-3 rounded-full bg-white/10 border border-white/10 hover:bg-blue-400 hover:text-black transition font-bold">
+                        Email
+                    </a>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom line -->
+        <div class="border-t border-white/10 py-6 text-center text-sm opacity-50">
+            Сделано с любовью Айданой ❤️
+        </div>
+    </div>
+</footer>
+<script >
+    function scrollToTop() {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+}
+</script>
 </body>
 </html>
